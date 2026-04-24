@@ -1,0 +1,47 @@
+# Save the output of this file and use kubectl create -f to import
+# it into Kubernetes.
+#
+#  Created with podman-5.7.1
+# apiVersion: v1
+# kind: Pod
+# metadata:
+#   creationTimestamp: "2026-01-22T22:35:34Z"
+#   labels:
+#     app: taric-job-template-pod
+#   name: taric-job-template-pod
+# spec:
+#   containers:
+#   - args:
+#     - "1905000000"
+#     - EL
+#     image: localhost/taric-cli-tool:latest
+#     name: taric-job-template
+#     securityContext:
+#       runAsNonRoot: true
+
+---
+
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: taric-extraction-job
+spec:
+  # Job will retry up to 3 times if the SOAP service fails
+  backoffLimit: 3
+  template:
+    metadata:
+      labels:
+        app: taric-client
+    spec:
+      imagePullSecrets:
+      - name: gitea-key      
+      containers:
+      - name: taric-container
+        image: 192.168.0.10:3000/janus/taric-cli-tool:1.0
+        imagePullPolicy: IfNotPresent
+        args: ["1905000000", "EL"]
+        resources:
+          limits:
+            memory: "256Mi"
+            cpu: "500m"
+      restartPolicy: OnFailure # Required for Jobs
